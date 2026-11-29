@@ -33,27 +33,6 @@ public sealed class RuleResolution
     public IReadOnlyList<RuleCell> CoveredCells => _coveredCells;
 
     /// <summary>
-    /// Adds a covered matrix cell to the resolution.
-    /// </summary>
-    /// <param name="cell">The rule cell to add.</param>
-    public void Cover(RuleCell cell)
-    {
-        ArgumentNullException.ThrowIfNull(cell);
-
-        if (IsCompleted)
-        {
-            
-        }
-
-        if (cell != ExpectedCell)
-        {
-            
-        }
-
-        _coveredCells.Add(cell);
-    }
-
-    /// <summary>
     /// Gets whether all cells required by the rule have been covered.
     /// </summary>
     public bool IsCompleted =>

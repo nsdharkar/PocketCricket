@@ -69,7 +69,7 @@ public sealed class RuleResolver
                 "The current rule resolution is already completed.");
         }
 
-        if (!CurrentResolution.Rule.Cells.Contains(cell))
+        if (CurrentResolution.ExpectedCell != cell)
         {
             return RuleCoverResult.Miss;
         }

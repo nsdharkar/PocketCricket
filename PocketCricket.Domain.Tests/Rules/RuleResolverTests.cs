@@ -323,4 +323,48 @@ public sealed class RuleResolverTests
             .Should()
             .BeNull();
     }
+
+
+    /// <summary>
+    /// Tests that covering a rule cell out of sequence results in a miss.
+    /// </summary>
+    [Fact]
+    public void Cover_WhenCellIsNotNextExpectedCell_ShouldReturnMiss()
+    {
+        // Arrange
+        Card king = new(CardSuit.Spades, CardRank.King);
+        Card queen = new(CardSuit.Hearts, CardRank.Queen);
+        Card jack = new(CardSuit.Diamonds, CardRank.Jack);
+
+        RuleCell kingCell = new(2, king);
+        RuleCell queenCell = new(5, queen);
+        RuleCell jackCell = new(6, jack);
+
+        RuleCandidate candidate = new(
+            RuleType.Kqj,
+            [
+                kingCell,
+            queenCell,
+            jackCell
+            ]);
+
+        PendingRuleCollection pendingRules = new();
+
+        pendingRules.Add(candidate);
+
+        RuleResolver resolver = new(pendingRules);
+
+        resolver.BeginNextResolution();
+
+        // Act
+        RuleCoverResult result = resolver.Cover(jackCell);
+
+        // Assert
+        result.Should().Be(RuleCoverResult.Miss);
+
+        resolver.CurrentResolution!
+            .CoveredCells
+            .Should()
+            .BeEmpty();
+    }
 }

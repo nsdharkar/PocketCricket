@@ -82,3 +82,29 @@ Implemented PocketCricketException as the base exception for all domain-specific
 Added DeckEmptyException to prevent leaking implementation-specific exceptions from Stack<Card>.
 
 Deck now validates its own invariants before drawing a card.
+
+
+RuleEngine
+----------
+Responsibility:
+Detect every valid rule currently present on the matrix.
+
+Does NOT:
+- decide priority
+- choose which rule to resolve
+- manage gameplay
+
+
+Priority Selection
+------------------
+Responsibility:
+Choose which detected rule(s) become pending according to PocketCricket rules.
+
+Current game rules:
+KQJ > Trio > 11-Pair
+
+
+RuleResolver
+------------
+Responsibility:
+Ensure the player covers the selected rule in the required sequence.

@@ -343,4 +343,31 @@ public sealed class RuleEngineTests
         rules.Should().Contain(rule => rule.RuleType == RuleType.Trio);
         rules.Should().Contain(rule => rule.RuleType == RuleType.ElevenPair);
     }
+
+    /// <summary>
+    /// Tests the behavior of the <see cref="RuleEngine.FindRules"/> method
+    /// when an Eleven Pair exists on the board.
+    /// </summary>
+    [Fact]
+    public void FindRules_WhenElevenPairExists_ShouldReturnHigherCardFirst()
+    {
+        // Arrange
+        Matrix matrix = new();
+
+        matrix.PlaceCard(new Card(CardSuit.Spades, CardRank.Five));
+        matrix.PlaceCard(new Card(CardSuit.Hearts, CardRank.Six));
+
+        RuleEngine engine = new();
+
+        // Act
+        IReadOnlyList<RuleCandidate> rules = engine.FindRules(matrix);
+
+        // Assert
+        RuleCandidate pair = rules.Single();
+
+        pair.RuleType.Should().Be(RuleType.ElevenPair);
+
+        pair.Cells[0].Card.GameValue.Should().Be(6);
+        pair.Cells[1].Card.GameValue.Should().Be(5);
+    }
 }

@@ -54,13 +54,18 @@ public sealed class RuleEngine : IRuleEngine
 
                 if (firstCard.GameValue + secondCard.GameValue == 11)
                 {
+                    RuleCell firstRuleCell = new(firstIndex, firstCard);
+                    RuleCell secondRuleCell = new(secondIndex, secondCard);
+
+                    IReadOnlyList<RuleCell> cells =
+                        firstCard.GameValue > secondCard.GameValue
+                            ? [firstRuleCell, secondRuleCell]
+                            : [secondRuleCell, firstRuleCell];
+
                     rules.Add(
                         new RuleCandidate(
                             RuleType.ElevenPair,
-                            [
-                                new RuleCell(firstIndex, firstCard),
-                                new RuleCell(secondIndex, secondCard)
-                            ]));
+                            cells));
                 }
             }
         }
