@@ -3,6 +3,7 @@ using PocketCricket.Domain.Cards;
 using PocketCricket.Domain.Decks;
 using PocketCricket.Domain.Implementations;
 using PocketCricket.Domain.Matches;
+using PocketCricket.Domain.Rules;
 using PocketCricket.Domain.Tests.Rules;
 using System;
 using System.Collections.Generic;
@@ -25,11 +26,12 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         MatchSettings settings = new(MatchFormat.T20);
 
         // Act
-        Match match = new(settings, deck, ruleEngine);
+        Match match = new(settings, deck, ruleEngine, rulePrioritySelector);
 
         // Assert
         match.Settings.Should().Be(settings);
@@ -49,11 +51,13 @@ public sealed class MatchTests
         // Act
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         // Assert
         match.State.Should()
@@ -69,11 +73,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
         42,
@@ -99,11 +105,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             playerOneCardsPlaced: 42,
@@ -127,11 +135,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             42,
@@ -160,11 +170,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             42,
@@ -191,11 +203,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         // Act
         Action action = () => match.ApplyTossDecision(
@@ -216,11 +230,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             42,
@@ -253,11 +269,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             42,
@@ -285,11 +303,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             42,
@@ -320,11 +340,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             42,
@@ -355,11 +377,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             42,
@@ -390,11 +414,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             42,
@@ -426,9 +452,10 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         // Act
-        Match match = new(new MatchSettings(MatchFormat.T20), deck, ruleEngine);
+        Match match = new(new MatchSettings(MatchFormat.T20), deck, ruleEngine, rulePrioritySelector);
 
         // Assert
         match.Deck.Should().BeSameAs(deck);
@@ -443,8 +470,9 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
-        Match match = new(new MatchSettings(MatchFormat.T20), deck, ruleEngine);
+        Match match = new(new MatchSettings(MatchFormat.T20), deck, ruleEngine, rulePrioritySelector);
 
         TossResult tossResult = new(42, 35, PlayerSide.PlayerOne, TossStatus.Completed);
 
@@ -466,11 +494,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             42,
@@ -502,11 +532,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         // Act
         Card card = match.DrawCard();
@@ -524,11 +556,13 @@ public sealed class MatchTests
         // Arrange
         Deck deck = new(new RandomProvider());
         FakeRuleEngine ruleEngine = new();
+        RulePrioritySelector rulePrioritySelector = new();
 
         Match match = new(
             new MatchSettings(MatchFormat.T20),
             deck,
-            ruleEngine);
+            ruleEngine,
+            rulePrioritySelector);
 
         TossResult tossResult = new(
             42,
@@ -565,7 +599,9 @@ public sealed class MatchTests
     {
         // Arrange
         FakeRuleEngine ruleEngine = new();
-        Turn turn = new(TurnType.Bowling, ruleEngine);
+        RulePrioritySelector rulePrioritySelector = new();
+        
+        Turn turn = new(TurnType.Bowling, ruleEngine, rulePrioritySelector);
 
         // Assert
         turn.Matrix.Should().NotBeNull();

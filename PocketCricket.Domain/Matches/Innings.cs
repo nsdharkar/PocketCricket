@@ -16,14 +16,15 @@ public sealed class Innings
     /// <param name="battingSide">The side of the team that is batting in this innings.</param>
     /// <param name="bowlingSide">The side of the team that is bowling in this innings.</param>
     /// <param name="ruleEngine">The rule engine to use for evaluating rules.</param>
-    public Innings(PlayerSide battingSide, PlayerSide bowlingSide, IRuleEngine ruleEngine)
+    /// <param name="rulePrioritySelector">The rule priority selector to use for ordering rules.</param>
+    public Innings(PlayerSide battingSide, PlayerSide bowlingSide, IRuleEngine ruleEngine,IRulePrioritySelector rulePrioritySelector)
     {
         ArgumentNullException.ThrowIfNull(ruleEngine);
 
         BattingSide = battingSide;
         BowlingSide = bowlingSide;
 
-        CurrentTurn = new Turn(TurnType.Bowling, ruleEngine);
+        CurrentTurn = new Turn(TurnType.Bowling, ruleEngine, rulePrioritySelector);
     }
 
     /// <summary>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using PocketCricket.Domain.Interfaces;
 
 namespace PocketCricket.Domain.Rules;
 
@@ -20,8 +21,7 @@ public sealed class RuleResolver
     /// <param name="pendingRules">
     /// The collection of pending rules.
     /// </param>
-    public RuleResolver(
-        PendingRuleCollection pendingRules)
+    public RuleResolver(PendingRuleCollection pendingRules)
     {
         ArgumentNullException.ThrowIfNull(pendingRules);
 

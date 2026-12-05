@@ -18,15 +18,18 @@ public sealed class Match
     /// <param name="settings">The match settings.</param>
     /// <param name="deck">The deck used throughout the match.</param>
     /// <param name="ruleEngine">The rule engine used to evaluate rules.</param>
-    public Match(MatchSettings settings, Deck deck, IRuleEngine ruleEngine)
+    /// <param name="rulePrioritySelector">The rule priority selector to use for ordering rules.</param>
+    public Match(MatchSettings settings, Deck deck, IRuleEngine ruleEngine, IRulePrioritySelector rulePrioritySelector)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(deck);
         ArgumentNullException.ThrowIfNull(ruleEngine);
+        ArgumentNullException.ThrowIfNull(rulePrioritySelector);
 
         Settings = settings;
         Deck = deck;
         _ruleEngine = ruleEngine;
+        _rulePrioritySelector = rulePrioritySelector;
         State = MatchState.WaitingForToss;
     }
 
@@ -64,6 +67,8 @@ public sealed class Match
     /// 
     /// </summary>
     private readonly IRuleEngine _ruleEngine;
+
+    private readonly IRulePrioritySelector _rulePrioritySelector;
 
     /// <summary>
     /// Applies the result of the toss to the match.
@@ -128,7 +133,7 @@ public sealed class Match
         }
 
 
-        CurrentInnings = new Innings(battingSide, bowlingSide, _ruleEngine);
+        CurrentInnings = new Innings(battingSide, bowlingSide, _ruleEngine, _rulePrioritySelector);
 
         State = MatchState.InProgress;
     }
