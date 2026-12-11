@@ -520,7 +520,7 @@ public sealed class MatchTests
             .CurrentTurn
             .State
             .Should()
-            .Be(TurnState.InProgress);
+            .Be(TurnState.WaitingForDraw);
     }
 
     /// <summary>

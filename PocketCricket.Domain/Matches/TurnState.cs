@@ -10,17 +10,19 @@ namespace PocketCricket.Domain.Matches;
 public enum TurnState
 {
     /// <summary>
-    /// The turn has been created but not started.
+    /// WaitingForDraw
     /// </summary>
-    NotStarted,
-
+    WaitingForDraw,
     /// <summary>
-    /// The turn is currently active.
+    /// WaitingForPlacement
     /// </summary>
-    InProgress,
-
+    WaitingForPlacement,
     /// <summary>
-    /// The turn has completed.
+    /// WaitingForCover
     /// </summary>
+    WaitingForCover,
+    /// <summary>
+    /// Completed
+    /// </summary>  
     Completed
 }

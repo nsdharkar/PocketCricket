@@ -34,6 +34,68 @@ public sealed class TurnTests
     }
 
     /// <summary>
+    /// Tests that a new turn starts in the waiting for draw state.
+    /// </summary>
+    [Fact]
+    public void NewTurn_ShouldStartWaitingForDraw()
+    {
+        // Arrange
+        IRuleEngine ruleEngine = new RuleEngine();
+        IRulePrioritySelector prioritySelector = new RulePrioritySelector();
+
+        Turn turn = new(
+            TurnType.Batting,
+            ruleEngine,
+            prioritySelector);
+
+        // Assert
+        turn.State.Should().Be(TurnState.WaitingForDraw);
+    }
+
+
+    /// <summary>
+    /// Tests that creating a turn without a rule engine throws an exception.
+    /// </summary>
+    [Fact]
+    public void Constructor_WhenRuleEngineIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        IRulePrioritySelector prioritySelector =
+            new RulePrioritySelector();
+
+        // Act
+        Action act = () => new Turn(
+            TurnType.Batting,
+            null!,
+            prioritySelector);
+
+        // Assert
+        act.Should()
+            .Throw<ArgumentNullException>();
+    }
+
+    /// <summary>
+    /// Tests that creating a turn without a rule priority selector throws an exception.
+    /// </summary>
+    [Fact]
+    public void Constructor_WhenRulePrioritySelectorIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        IRuleEngine ruleEngine =
+            new RuleEngine();
+
+        // Act
+        Action act = () => new Turn(
+            TurnType.Batting,
+            ruleEngine,
+            null!);
+
+        // Assert
+        act.Should()
+            .Throw<ArgumentNullException>();
+    }
+
+    /// <summary>
     /// Tests that a drawn card can be placed into the turn matrix.
     /// </summary>
     [Fact]
@@ -64,7 +126,7 @@ public sealed class TurnTests
     /// Tests that a turn cannot place a card when no card has been drawn.
     /// </summary>
     [Fact]
-    public void PlaceDrawnCard_WhenNoCardIsDrawn_ShouldThrowInvalidOperationException()
+    public void PlaceDrawnCard_WhenTurnIsNotWaitingForPlacement_ShouldThrowInvalidOperationException()
     {
         // Arrange
         Turn turn = new(TurnType.Bowling, new FakeRuleEngine(), new RulePrioritySelector());
@@ -75,7 +137,7 @@ public sealed class TurnTests
         // Assert
         action.Should()
             .Throw<InvalidOperationException>()
-            .WithMessage("No drawn card is available to place.");
+            .WithMessage("The turn is not waiting for a card to be placed.");
     }
 
     /// <summary>
@@ -89,6 +151,23 @@ public sealed class TurnTests
 
         // Assert
         turn.PendingRules.Count.Should().Be(0);
+    }
+
+    /// <summary>
+    /// Tests that a turn starts with no current resolution.
+    /// </summary>
+    [Fact]
+    public void Constructor_WhenTurnIsCreated_ShouldHaveNoCurrentResolution()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        // Assert
+        turn.CurrentResolution.Should()
+            .BeNull();
     }
 
     private static Turn CreateTurn()
@@ -110,9 +189,9 @@ public sealed class TurnTests
         RulePrioritySelector rulePrioritySelector = new();
 
         Turn turn = new(
-            TurnType.Bowling,
-            ruleEngine,
-            rulePrioritySelector);
+        TurnType.Bowling,
+        ruleEngine,
+        new RulePrioritySelector());
 
         Card card = new(
             CardSuit.Spades,
@@ -144,9 +223,9 @@ public sealed class TurnTests
         };
 
         Turn turn = new(
-            TurnType.Bowling,
-            ruleEngine,
-            new RulePrioritySelector());
+        TurnType.Bowling,
+        ruleEngine, 
+        new RulePrioritySelector());
 
         Card card = new(
             CardSuit.Spades,
@@ -161,6 +240,47 @@ public sealed class TurnTests
         turn.PendingRules.Count.Should().Be(1);
 
         turn.PendingRules.Peek().Should().Be(candidate);
+    }
+
+    /// <summary>
+    /// Tests that placing a card that creates a rule moves the turn into cover state.
+    /// </summary>
+    [Fact]
+    public void PlaceDrawnCard_WhenRulesAreDetected_ShouldMoveStateToWaitingForCover()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        turn.Matrix.PlaceCard(
+            new Card(CardSuit.Hearts, CardRank.King));
+
+        turn.Matrix.PlaceCard(
+            new Card(CardSuit.Clubs, CardRank.Queen));
+
+        turn.SetDrawnCard(
+            new Card(CardSuit.Spades, CardRank.Jack));
+
+        // Act
+        turn.PlaceDrawnCard();
+
+        // Assert
+        turn.PendingRules.Count.Should()
+            .BeGreaterThan(0);
+
+        turn.CurrentResolution.Should()
+            .NotBeNull();
+
+        turn.CurrentResolution!
+            .Rule
+            .RuleType
+            .Should()
+            .Be(RuleType.Kqj);
+
+        turn.State.Should()
+            .Be(TurnState.WaitingForCover);
     }
 
     /// <summary>
@@ -279,6 +399,141 @@ public sealed class TurnTests
     }
 
     /// <summary>
+    /// Tests that placing a drawn card without a rule returns the turn to draw state.
+    /// </summary>
+    [Fact]
+    public void PlaceDrawnCard_WhenNoRulesExist_ShouldMoveStateToWaitingForDraw()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        turn.SetDrawnCard(
+            new Card(CardSuit.Hearts, CardRank.Two));
+
+        // Act
+        turn.PlaceDrawnCard();
+
+        // Assert
+        turn.State.Should()
+            .Be(TurnState.WaitingForDraw);
+    }
+
+    /// <summary>
+    /// Tests that placing a card before drawing one is not allowed.
+    /// </summary>
+    [Fact]
+    public void PlaceDrawnCard_WhenTurnIsWaitingForDraw_ShouldThrowInvalidOperationException()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        // Act
+        Action act = () => turn.PlaceDrawnCard();
+
+        // Assert
+        act.Should()
+            .Throw<InvalidOperationException>();
+    }
+
+    /// <summary>
+    /// Tests that a card cannot be placed before one is drawn.
+    /// </summary>
+    [Fact]
+    public void PlaceDrawnCard_WhenWaitingForDraw_ShouldThrowInvalidOperationException()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        turn.State.Should()
+            .Be(TurnState.WaitingForDraw);
+
+        // Act
+        Action act = () =>
+            turn.PlaceDrawnCard();
+
+        // Assert
+        act.Should()
+            .Throw<InvalidOperationException>()
+            .WithMessage("The turn is not waiting for a card to be placed.");
+    }
+
+    /// <summary>
+    /// Tests that a card cannot be placed while resolving a rule.
+    /// </summary>
+    [Fact]
+    public void PlaceDrawnCard_WhenWaitingForCover_ShouldThrowInvalidOperationException()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        turn.Matrix.PlaceCard(
+            new Card(CardSuit.Spades, CardRank.King));
+
+        turn.Matrix.PlaceCard(
+            new Card(CardSuit.Hearts, CardRank.Queen));
+
+        turn.SetDrawnCard(
+            new Card(CardSuit.Diamonds, CardRank.Jack));
+
+        turn.PlaceDrawnCard();
+
+        turn.State.Should()
+            .Be(TurnState.WaitingForCover);
+
+        // Act
+        Action act = () =>
+            turn.PlaceDrawnCard();
+
+        // Assert
+        act.Should()
+            .Throw<InvalidOperationException>()
+            .WithMessage("The turn is not waiting for a card to be placed.");
+    }
+
+    /// <summary>
+    /// Tests that placing the drawn card clears the current card.
+    /// </summary>
+    [Fact]
+    public void PlaceDrawnCard_WhenCardIsPlaced_ShouldClearCurrentCard()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        Card card = new(
+            CardSuit.Hearts,
+            CardRank.Two);
+
+        turn.SetDrawnCard(card);
+
+        // Act
+        turn.PlaceDrawnCard();
+
+        // Assert
+        turn.CurrentCard.Should()
+            .BeNull();
+
+        turn.Matrix.Cells[0]
+            .Card
+            .Should()
+            .Be(card);
+    }
+
+    /// <summary>
     /// Tests that covering a drawn card successfully covers a matrix cell.
     /// </summary>
     [Fact]
@@ -325,6 +580,9 @@ public sealed class TurnTests
             .Rank
             .Should()
             .Be(CardRank.Two);
+
+        turn.State.Should()
+        .Be(TurnState.WaitingForCover);
     }
 
     /// <summary>
@@ -713,5 +971,260 @@ public sealed class TurnTests
 
         turn.CurrentResolution.Should()
             .BeNull();
+
+        turn.State.Should()
+            .Be(TurnState.WaitingForDraw);
+    }
+
+    /// <summary>
+    /// Tests that covering part of a rule keeps the turn waiting for remaining covers.
+    /// </summary>
+    [Fact]
+    public void CoverDrawnCard_WhenRuleIsPartiallyCompleted_ShouldRemainWaitingForCover()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        // Create KQJ rule
+        turn.Matrix.PlaceCard(
+            new Card(CardSuit.Hearts, CardRank.King));
+
+        turn.Matrix.PlaceCard(
+            new Card(CardSuit.Clubs, CardRank.Queen));
+
+        turn.SetDrawnCard(
+            new Card(CardSuit.Spades, CardRank.Jack));
+
+        turn.PlaceDrawnCard();
+
+        turn.State.Should()
+            .Be(TurnState.WaitingForCover);
+
+        // Cover King
+        int kingCell =
+            turn.CurrentResolution!.ExpectedCell!.CellIndex;
+
+        turn.SetDrawnCard(
+            new Card(CardSuit.Diamonds, CardRank.Two));
+
+        // Act
+        RuleCoverResult result =
+            turn.CoverDrawnCard(kingCell);
+
+        // Assert
+        result.Should()
+            .Be(RuleCoverResult.Success);
+
+        turn.State.Should()
+            .Be(TurnState.WaitingForCover);
+
+        turn.CurrentResolution.Should()
+            .NotBeNull();
+    }
+
+    /// <summary>
+    /// Tests that covering a card is only allowed while waiting for a cover.
+    /// </summary>
+    [Fact]
+    public void CoverDrawnCard_WhenTurnIsNotWaitingForCover_ShouldThrowInvalidOperationException()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        // Act
+        Action act = () => turn.CoverDrawnCard(0);
+
+        // Assert
+        act.Should()
+            .Throw<InvalidOperationException>()
+            .WithMessage("The turn is not waiting for a card to be covered.");
+    }
+
+    /// <summary>
+    /// Tests that covering a card is only allowed while waiting for a cover.
+    /// </summary>
+    [Fact]
+    public void CoverDrawnCard_WhenNoCoverCardIsDrawn_ShouldThrowInvalidOperationException()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        turn.Matrix.PlaceCard(
+            new Card(CardSuit.Spades, CardRank.King));
+
+        turn.Matrix.PlaceCard(
+            new Card(CardSuit.Hearts, CardRank.Queen));
+
+        turn.SetDrawnCard(
+            new Card(CardSuit.Diamonds, CardRank.Jack));
+
+        turn.PlaceDrawnCard();
+
+        turn.State.Should()
+            .Be(TurnState.WaitingForCover);
+
+        // Act
+        Action act = () =>
+            turn.CoverDrawnCard(0);
+
+        // Assert
+        act.Should()
+            .Throw<InvalidOperationException>()
+            .WithMessage("No drawn card is available to cover.");
+    }
+
+    /// <summary>
+    /// Tests that setting a drawn card moves the turn into placement state.
+    /// </summary>
+    [Fact]
+    public void SetDrawnCard_WhenCardIsSet_ShouldMoveStateToWaitingForPlacement()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        Card card = new(
+            CardSuit.Hearts,
+            CardRank.Ace);
+
+        // Act
+        turn.SetDrawnCard(card);
+
+        // Assert
+        turn.CurrentCard.Should().Be(card);
+
+        turn.State.Should()
+            .Be(TurnState.WaitingForPlacement);
+    }
+
+    /// <summary>
+    /// Tests that another card cannot be drawn while waiting to place the current one.
+    /// </summary>
+    [Fact]
+    public void SetDrawnCard_WhenAlreadyWaitingForPlacement_ShouldThrowInvalidOperationException()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        turn.SetDrawnCard(
+            new Card(CardSuit.Hearts, CardRank.Ace));
+
+        // Act
+        Action act = () =>
+            turn.SetDrawnCard(
+                new Card(CardSuit.Spades, CardRank.Two));
+
+        // Assert
+        act.Should()
+            .Throw<InvalidOperationException>();
+    }
+
+    /// <summary>
+    /// Tests that drawing a card while resolving a rule keeps the turn waiting for cover.
+    /// </summary>
+    [Fact]
+    public void SetDrawnCard_WhenWaitingForCover_ShouldRemainWaitingForCover()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        // Create KQJ rule
+        turn.Matrix.PlaceCard(
+            new Card(CardSuit.Spades, CardRank.King));
+
+        turn.Matrix.PlaceCard(
+            new Card(CardSuit.Hearts, CardRank.Queen));
+
+        turn.SetDrawnCard(
+            new Card(CardSuit.Diamonds, CardRank.Jack));
+
+        turn.PlaceDrawnCard();
+
+        // Verify we are in rule resolution
+        turn.State.Should()
+            .Be(TurnState.WaitingForCover);
+
+        // Act
+        turn.SetDrawnCard(
+            new Card(CardSuit.Clubs, CardRank.Two));
+
+        // Assert
+        turn.CurrentCard.Should()
+            .NotBeNull();
+
+        turn.CurrentCard!
+            .Rank
+            .Should()
+            .Be(CardRank.Two);
+
+        turn.State.Should()
+            .Be(TurnState.WaitingForCover);
+    }
+
+    /// <summary>
+    /// Tests that drawing another card while waiting to place the current card is not allowed.
+    /// </summary>
+    [Fact]
+    public void SetDrawnCard_WhenWaitingForPlacement_ShouldThrowInvalidOperationException()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        turn.SetDrawnCard(
+            new Card(CardSuit.Hearts, CardRank.Ace));
+
+        turn.State.Should()
+            .Be(TurnState.WaitingForPlacement);
+
+        // Act
+        Action act = () =>
+            turn.SetDrawnCard(
+                new Card(CardSuit.Clubs, CardRank.Two));
+
+        // Assert
+        act.Should()
+            .Throw<InvalidOperationException>()
+            .WithMessage("The turn is not waiting for a card to be drawn.");
+    }
+
+    /// <summary>
+    /// Tests that setting a null card throws an ArgumentNullException.
+    /// </summary>
+    [Fact]
+    public void SetDrawnCard_WhenCardIsNull_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        Turn turn = new(
+            TurnType.Batting,
+            new RuleEngine(),
+            new RulePrioritySelector());
+
+        // Act
+        Action act = () =>
+            turn.SetDrawnCard(null!);
+
+        // Assert
+        act.Should()
+            .Throw<ArgumentNullException>();
     }
 }

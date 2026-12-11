@@ -25,7 +25,7 @@ public sealed class Turn
         ArgumentNullException.ThrowIfNull(rulePrioritySelector);
         
         Type = type;
-        State = TurnState.InProgress;
+        State = TurnState.WaitingForDraw;
         Matrix = new Matrix();
         _ruleEngine = ruleEngine;
         _rulePrioritySelector = rulePrioritySelector;
@@ -78,7 +78,18 @@ public sealed class Turn
     {
         ArgumentNullException.ThrowIfNull(card);
 
+        if (State != TurnState.WaitingForDraw && State != TurnState.WaitingForCover)
+        {
+            throw new InvalidOperationException(
+                "The turn is not waiting for a card to be drawn.");
+        }
+
         CurrentCard = card;
+
+        if (State == TurnState.WaitingForDraw)
+        {
+            State = TurnState.WaitingForPlacement;
+        }
     }
 
     /// <summary>
@@ -86,6 +97,12 @@ public sealed class Turn
     /// </summary>
     public void PlaceDrawnCard()
     {
+        if (State != TurnState.WaitingForPlacement)
+        {
+            throw new InvalidOperationException(
+                "The turn is not waiting for a card to be placed.");
+        }
+
         if (CurrentCard is null)
         {
             throw new InvalidOperationException(
@@ -110,6 +127,10 @@ public sealed class Turn
             _ruleResolver.BeginNextResolution();
         }
 
+        State = PendingRules.Count > 0
+            ? TurnState.WaitingForCover
+            : TurnState.WaitingForDraw;
+
         CurrentCard = null;
     }
 
@@ -120,6 +141,12 @@ public sealed class Turn
     /// <returns>The result of the cover attempt.</returns>
     public RuleCoverResult CoverDrawnCard(int cellIndex)
     {
+        if (State != TurnState.WaitingForCover)
+        {
+            throw new InvalidOperationException(
+                "The turn is not waiting for a card to be covered.");
+        }
+
         if (CurrentCard is null)
         {
             throw new InvalidOperationException(
@@ -149,7 +176,17 @@ public sealed class Turn
             if (PendingRules.Count > 0)
             {
                 _ruleResolver.BeginNextResolution();
+
+                State = TurnState.WaitingForCover;
             }
+            else
+            {
+                State = TurnState.WaitingForDraw;
+            }
+        }
+        else
+        {
+            State = TurnState.WaitingForCover;
         }
 
         CurrentCard = null;
